@@ -490,10 +490,12 @@ input {
 .stage-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  grid-auto-rows: max-content;
   gap: 14px;
   padding: 20px 24px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   align-content: start;
 }
 
@@ -505,6 +507,7 @@ input {
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   text-align: left;
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
@@ -1107,6 +1110,7 @@ body,
   letter-spacing: 0.04em;
   color: #ffffff;
   touch-action: none;
+  white-space: nowrap;
 }
 
 .t-pill.t-ult {
@@ -1167,12 +1171,23 @@ body,
 @media (max-width: 900px) {
   .topbar {
     flex-wrap: wrap;
-    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
     gap: 8px;
   }
 
   .topbar-title {
     font-size: 16px;
+  }
+
+  .topbar-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .topbar-meta .btn-sm {
+    padding: 6px 10px;
+    font-size: 11px;
   }
 
   .menu-grid {
@@ -1190,35 +1205,69 @@ body,
   }
 
   .select-layout {
-    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 10px 12px;
     gap: 10px;
   }
 
-  .fighter-preview-panel {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    padding: 10px;
-    overflow: visible;
+  .roster-center {
+    order: -1;
+    flex: none;
+    min-height: auto;
+    gap: 8px;
   }
 
-  .portrait-hero {
-    width: 78px;
-    height: 78px;
-    max-height: 78px;
+  .filter-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
     flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .roster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-    max-height: 46vh;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 40vh;
+    min-height: 210px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fighter-preview-panel {
+    flex: none;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .fighter-preview-panel > div:first-child {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .portrait-hero {
+    width: 72px;
+    height: 72px;
+    max-height: 72px;
+    flex-shrink: 0;
   }
 
   .roster-card img {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
   }
 
   .vs-split {
@@ -1240,7 +1289,7 @@ body,
   }
 
   .stage-grid {
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     padding: 12px;
     gap: 10px;
   }
@@ -1256,33 +1305,156 @@ body,
     padding: 5px 8px;
     font-size: 10px;
   }
+
+  .controls-footer-hint {
+    display: none;
+  }
 }
 
 @media (max-height: 500px) {
   /* iPhone Landscape compact touch sizing */
   .touch-dpad {
-    width: 122px;
-    height: 122px;
+    width: 118px;
+    height: 118px;
   }
 
   .dpad-btn {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     font-size: 14px;
   }
 
   .touch-arcade-grid {
-    grid-template-columns: repeat(2, 54px);
+    grid-template-columns: repeat(2, 52px);
     gap: 6px;
   }
 
   .t-btn {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
   }
 
   .t-btn span {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
+
+/* Official App Icon Squircle & Luxury Polish */
+.title-icon-wrap,
+.pin-icon-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.app-icon-badge {
+  width: 86px;
+  height: 86px;
+  border-radius: 22px;
+  object-fit: cover;
+  border: 2.5px solid rgba(255, 214, 0, 0.82);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(255, 214, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.app-icon-badge.app-icon-sm {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+}
+
+.menu-card,
+.fighter-preview-panel,
+.stage-card,
+.settings-card,
+.pin-card {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.title-screen {
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+/* iPhone Portrait Dedicated Lower Console Deck (below 58% arena horizon) */
+@media (orientation: portrait) and (max-width: 900px) {
+  .title-kicker {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    line-height: 1.4;
+  }
+
+  .title-sub {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .title-clash-preview {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 4px 2px;
+  }
+
+  .title-clash-preview::-webkit-scrollbar {
+    display: none;
+  }
+
+  .preview-chip {
+    flex-shrink: 0;
+    padding: 4px 10px 4px 4px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .preview-chip img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .touch-controls-overlay {
+    top: 59%;
+    bottom: 0;
+    align-items: center;
+    padding: 12px max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, rgba(8, 12, 24, 0.1) 0%, rgba(7, 9, 18, 0.55) 100%);
+  }
+
+  .touch-dpad {
+    width: 146px;
+    height: 146px;
+    background: rgba(16, 22, 42, 0.84);
+    border: 2px solid rgba(0, 229, 255, 0.4);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(0, 229, 255, 0.14);
+  }
+
+  .touch-arcade-grid {
+    grid-template-columns: repeat(2, 64px);
+    gap: 10px;
+  }
+
+  .t-btn {
+    width: 64px;
+    height: 64px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .t-pill {
+    padding: 9px 10px;
+    font-size: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+}
+
 

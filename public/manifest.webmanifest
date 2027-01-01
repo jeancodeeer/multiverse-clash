@@ -1,0 +1,23 @@
+{
+  "name": "MULTIVERSE CLASH",
+  "short_name": "Multiverse Clash",
+  "description": "AAA Crossover 2.5D Fighting Game",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070810",
+  "theme_color": "#070810",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

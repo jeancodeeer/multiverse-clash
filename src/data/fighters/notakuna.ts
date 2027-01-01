@@ -1,3 +1,4 @@
+import { GREKO_SPRITES, VANCE_SPRITES } from '../../assets/fullSprites';
 import { GREKO_PORTRAIT_DATA_URL, VANCE_PORTRAIT_DATA_URL } from '../../assets/portraits';
 import type { FighterDefinition } from '../../types/combat';
 import { buildMoveset } from './templates';
@@ -40,6 +41,7 @@ export const NOTAKUNA_FIGHTERS: FighterDefinition[] = [
       secondaryAccessory: 'glasses',
       emblem: 'Δ',
       portraitImageUrl: GREKO_PORTRAIT_DATA_URL,
+      spriteSet: GREKO_SPRITES,
     },
     moves: buildMoveset({
       style: 'chalk',
@@ -231,6 +233,7 @@ export const NOTAKUNA_FIGHTERS: FighterDefinition[] = [
       secondaryAccessory: 'glasses',
       emblem: 'Δ',
       portraitImageUrl: VANCE_PORTRAIT_DATA_URL,
+      spriteSet: VANCE_SPRITES,
     },
     moves: buildMoveset({
       style: 'slash',

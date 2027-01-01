@@ -1,12 +1,9 @@
 import { renderStage25D } from '../data/stages/stageRenderer';
 import type { CombatEngine } from '../engine/combat';
 import type { InputHistoryEntry } from '../types/combat';
-import {
-  renderFighter25D,
-  renderProjectiles,
-  worldToScreen,
-} from './fighterRenderer';
+import { renderFighter25D, renderProjectiles } from './fighterRenderer';
 import { renderCombatHUD } from './hudRenderer';
+import { computeViewportTransform, projectWorld } from './viewport';
 
 export function renderCombatFrame(
   ctx: CanvasRenderingContext2D,
@@ -19,58 +16,45 @@ export function renderCombatFrame(
 ): void {
   ctx.clearRect(0, 0, width, height);
 
-  // 1. 2.5D Perspective Stage
-  renderStage25D(ctx, width, height, engine);
+  const vp = computeViewportTransform(
+    width,
+    height,
+    engine.camera.zoom,
+    touchControlsActive
+  );
+  const scale = vp.worldScale;
+
+  // 1. 2.5D Perspective Stage + Lighting + Portrait Touch Console Deck
+  renderStage25D(ctx, vp, engine, touchControlsActive);
 
   // 2. Dash / Buff Afterimages
-  const cam = engine.camera;
   for (const a of engine.particles.afterimages) {
-    const pos = worldToScreen(
-      a.x,
-      a.y,
-      width,
-      height,
-      cam.x,
-      cam.y,
-      cam.zoom,
-      cam.shakeX,
-      cam.shakeY
-    );
+    const pos = projectWorld(a.x, a.y, vp, engine);
     ctx.save();
-    ctx.globalAlpha = a.alpha * 0.45;
+    ctx.globalAlpha = a.alpha * 0.48;
     ctx.fillStyle = a.color;
     ctx.beginPath();
     ctx.roundRect(
-      pos.x - 24 * cam.zoom * a.scale,
-      pos.y - 148 * cam.zoom * a.scale,
-      48 * cam.zoom * a.scale,
-      142 * cam.zoom * a.scale,
-      16 * cam.zoom
+      pos.x - 24 * scale * a.scale,
+      pos.y - 148 * scale * a.scale,
+      48 * scale * a.scale,
+      142 * scale * a.scale,
+      16 * scale
     );
     ctx.fill();
     ctx.restore();
   }
 
-  // 3. Fighters
-  renderFighter25D(ctx, engine.fighters[0], width, height, engine, showHitboxes);
-  renderFighter25D(ctx, engine.fighters[1], width, height, engine, showHitboxes);
+  // 3. Detailed Cel-Shaded Articulated Fighters
+  renderFighter25D(ctx, engine.fighters[0], vp, engine, showHitboxes);
+  renderFighter25D(ctx, engine.fighters[1], vp, engine, showHitboxes);
 
   // 4. Projectiles & Energy Beams
-  renderProjectiles(ctx, engine.projectiles, width, height, engine);
+  renderProjectiles(ctx, engine.projectiles, vp, engine);
 
   // 5. High-Impact Particles & Floating Damage Numbers
   for (const p of engine.particles.particles) {
-    const pos = worldToScreen(
-      p.x,
-      p.y,
-      width,
-      height,
-      cam.x,
-      cam.y,
-      cam.zoom,
-      cam.shakeX,
-      cam.shakeY
-    );
+    const pos = projectWorld(p.x, p.y, vp, engine);
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
     ctx.translate(pos.x, pos.y);
@@ -78,15 +62,15 @@ export function renderCombatFrame(
 
     if (p.shape === 'ring') {
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = 4 * cam.zoom;
+      ctx.lineWidth = 4 * scale;
       ctx.beginPath();
-      ctx.arc(0, 0, p.size * cam.zoom, 0, Math.PI * 2);
+      ctx.arc(0, 0, p.size * scale, 0, Math.PI * 2);
       ctx.stroke();
     } else if (p.shape === 'spark') {
       ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size * cam.zoom, -2.5 * cam.zoom, p.size * 2 * cam.zoom, 5 * cam.zoom);
+      ctx.fillRect(-p.size * scale, -2.5 * scale, p.size * 2 * scale, 5 * scale);
     } else if (p.shape === 'triangle') {
-      const sz = p.size * cam.zoom;
+      const sz = p.size * scale;
       ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.moveTo(0, -sz);
@@ -95,11 +79,11 @@ export function renderCombatFrame(
       ctx.closePath();
       ctx.fill();
     } else if (p.shape === 'star') {
-      const sz = p.size * cam.zoom;
+      const sz = p.size * scale;
       ctx.fillStyle = p.color;
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
-        const rad = i % 2 === 0 ? sz * 1.4 : sz * 0.55;
+        const rad = i % 2 === 0 ? sz * 1.45 : sz * 0.55;
         const ang = (i * Math.PI) / 4;
         if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
         else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
@@ -108,7 +92,7 @@ export function renderCombatFrame(
       ctx.fill();
     } else if (p.shape === 'text' && p.text) {
       ctx.rotate(-p.rotation);
-      ctx.font = `900 ${Math.round(p.size * cam.zoom)}px sans-serif`;
+      ctx.font = `900 ${Math.max(13, Math.round(p.size * scale))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.strokeStyle = '#090910';
       ctx.lineWidth = 4;
@@ -118,7 +102,7 @@ export function renderCombatFrame(
     } else {
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(0, 0, p.size * cam.zoom, 0, Math.PI * 2);
+      ctx.arc(0, 0, p.size * scale, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -132,6 +116,6 @@ export function renderCombatFrame(
     ctx.globalAlpha = 1;
   }
 
-  // 7. Commercial Combat HUD & Cinematic Overlays
-  renderCombatHUD(ctx, width, height, engine, p1History, touchControlsActive);
+  // 7. Commercial Angled Combat HUD & Cinematic Cut-ins
+  renderCombatHUD(ctx, vp, engine, p1History, touchControlsActive);
 }

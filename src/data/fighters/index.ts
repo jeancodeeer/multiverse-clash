@@ -3,6 +3,7 @@ import { ANIMATION_FIGHTERS } from './animation';
 import { ANIME_FIGHTERS } from './anime';
 import { CULTURE_FIGHTERS } from './culture';
 import { EXPANSION_FIGHTERS } from './expansion';
+import { EXPANSION2_FIGHTERS } from './expansion2';
 import { FNAF_FIGHTERS } from './fnaf';
 import { GAME_FIGHTERS } from './games';
 import { MARVEL_FIGHTERS } from './marvel';
@@ -18,6 +19,7 @@ const registry: FighterDefinition[] = [
   ...CULTURE_FIGHTERS,
   ...EXPANSION_FIGHTERS,
   ...FNAF_FIGHTERS,
+  ...EXPANSION2_FIGHTERS,
 ];
 
 const byId = new Map<string, FighterDefinition>();

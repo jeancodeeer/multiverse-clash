@@ -22,9 +22,9 @@ function skipIntro(engine: CombatEngine): void {
 }
 
 describe('Multiverse Clash Roster & Stages Integrity', () => {
-  it('loads all 43 modular fighters including FNAF (5 OG + Springtrap), Toy Story, Squid Game, Tyler, Clawd, Incredibles, and official Greko & Vance portraits', () => {
+  it('loads all 52 modular fighters including Backrooms, DC, Valve, Rosalia, FNAF, Toy Story, Squid Game, Clawd, Incredibles, and official Greko/Vance full-body sprites', () => {
     const fighters = getAllFighters();
-    expect(fighters.length).toBeGreaterThanOrEqual(43);
+    expect(fighters.length).toBeGreaterThanOrEqual(52);
 
     const ids = new Set(fighters.map((f) => f.id));
     expect(ids.size).toBe(fighters.length);
@@ -39,8 +39,12 @@ describe('Multiverse Clash Roster & Stages Integrity', () => {
 
     const greko = getFighterById('greko');
     const vance = getFighterById('vance');
+    const kanye = getFighterById('kanye-west');
     expect(greko.visual.portraitImageUrl).toMatch(/^data:image\/webp;base64,/);
     expect(vance.visual.portraitImageUrl).toMatch(/^data:image\/webp;base64,/);
+    expect(greko.visual.spriteSet?.idle).toMatch(/^data:image\/webp;base64,/);
+    expect(vance.visual.spriteSet?.idle).toMatch(/^data:image\/webp;base64,/);
+    expect(kanye.visual.portraitImageUrl).toMatch(/^data:image\/webp;base64,/);
     expect(greko.visual.headStyle).toBe('gecko');
     expect(vance.visual.headStyle).toBe('fox');
 
@@ -60,14 +64,23 @@ describe('Multiverse Clash Roster & Stages Integrity', () => {
       'foxy',
       'golden-freddy',
       'springtrap',
+      'bacteria',
+      'partygoer',
+      'batman',
+      'superman',
+      'joker',
+      'gordon-freeman',
+      'chell',
+      'heavy-tf2',
+      'rosalia',
     ]) {
       expect(ids.has(reqId)).toBe(true);
     }
     expect(getFighterById('clawd').visual.isClawd).toBe(true);
   });
 
-  it('loads all 19 interactive stages across universes', () => {
-    expect(STAGES.length).toBe(19);
+  it('loads all 22 interactive stages across universes', () => {
+    expect(STAGES.length).toBe(22);
     expect(getStageById('grove-street').name).toContain('Grove Street');
     expect(getStageById('notakuna-aula').name).toContain('Notakuna');
     expect(getStageById('studio-31-minutos').name).toContain('31 Minutos');
@@ -76,6 +89,9 @@ describe('Multiverse Clash Roster & Stages Integrity', () => {
     expect(getStageById('nomanisan').name).toContain('Nomanisan');
     expect(getStageById('claude-terminal').name).toContain('Claude');
     expect(getStageById('fnaf-office').name).toContain('Freddy');
+    expect(getStageById('backrooms-level0').name).toContain('Backrooms');
+    expect(getStageById('gotham-city').name).toContain('Gotham');
+    expect(getStageById('aperture-lab').name).toContain('Aperture');
   });
 });
 

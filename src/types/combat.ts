@@ -15,7 +15,10 @@ export type UniverseId =
   | 'squidgame'
   | 'incredibles'
   | 'claude'
-  | 'fnaf';
+  | 'fnaf'
+  | 'backrooms'
+  | 'dc'
+  | 'valve';
 
 export type FighterArchetype =
   | 'rushdown'
@@ -186,7 +189,16 @@ export type FighterHeadStyle =
   | 'animatronicRabbit'
   | 'animatronicChicken'
   | 'pirateFox'
-  | 'springtrap';
+  | 'springtrap'
+  | 'bacteria'
+  | 'partygoer'
+  | 'batmanCowl'
+  | 'supermanCurl'
+  | 'jokerHair'
+  | 'gordonGlasses'
+  | 'portalHair'
+  | 'heavyBald'
+  | 'motomamiHelmet';
 
 export type FighterAccessory =
   | 'none'
@@ -209,7 +221,12 @@ export type FighterAccessory =
   | 'lasso'
   | 'iceTrail'
   | 'hook'
-  | 'cupcake';
+  | 'cupcake'
+  | 'crowbar'
+  | 'portalGun'
+  | 'minigun'
+  | 'fan'
+  | 'balloon';
 
 export interface FighterVisualConfig {
   bodyScale: number; // 0.82 - 1.25
@@ -226,6 +243,12 @@ export interface FighterVisualConfig {
   secondaryAccessory?: FighterAccessory;
   emblem: string; // Short glyph or number (e.g. "95", "Δ", "M", "🕷")
   portraitImageUrl?: string;
+  spriteSet?: {
+    idle: string;
+    attack: string;
+    guard?: string;
+    crouch?: string;
+  };
   isVehicle?: boolean;
   isClawd?: boolean;
 }
@@ -403,7 +426,10 @@ export interface StageDefinition {
     | 'squidyard'
     | 'nomanisan'
     | 'claudeterminal'
-    | 'fnafoffice';
+    | 'fnafoffice'
+    | 'backrooms'
+    | 'gotham'
+    | 'aperture';
 }
 
 export interface InputSnapshot {

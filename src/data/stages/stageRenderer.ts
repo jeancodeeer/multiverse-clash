@@ -1,57 +1,128 @@
 import type { CombatEngine } from '../../engine/combat';
 import { STAGE_LEFT, STAGE_RIGHT } from '../../engine/constants';
+import type { ViewportTransform } from '../../renderer/viewport';
 import type { StageDefinition } from '../../types/combat';
 
 export function renderStage25D(
   ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  engine: CombatEngine
+  vp: ViewportTransform,
+  engine: CombatEngine,
+  touchControlsActive = false
 ): void {
+  const { width, height, worldScale, groundScreenY, isPortrait } = vp;
   const stage = engine.stage;
   const cam = engine.camera;
   const t = engine.frame * 0.016;
 
-  // Dynamic tension lighting when any fighter is under 30% HP or final round
+  // Dynamic tension lighting when any fighter is under 30% HP
   const lowHp =
     engine.fighters[0].health / engine.fighters[0].def.stats.maxHealth < 0.3 ||
     engine.fighters[1].health / engine.fighters[1].def.stats.maxHealth < 0.3;
-  const intensity = lowHp ? 1.0 : 0.0;
 
-  // 1. Sky gradient
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.72);
+  // 1. Rich multi-stop sky gradient
+  const horizonY = Math.max(
+    height * 0.28,
+    groundScreenY - Math.max(66, 118 * worldScale) - (cam.y - 95) * 0.14 + cam.shakeY * 0.25
+  );
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 30);
   skyGrad.addColorStop(0, stage.skyTop);
-  skyGrad.addColorStop(0.75, stage.skyBottom);
+  skyGrad.addColorStop(0.68, stage.skyBottom);
   skyGrad.addColorStop(1, stage.horizonColor);
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle intense pulse overlay in clutch moments
-  if (intensity > 0) {
-    const pulse = 0.08 + Math.sin(t * 6) * 0.04;
-    ctx.fillStyle = `rgba(255, 50, 40, ${pulse})`;
+  // Volumetric diagonal god-rays from top sky
+  ctx.save();
+  const rayGrad = ctx.createLinearGradient(width * 0.2, 0, width * 0.7, horizonY);
+  rayGrad.addColorStop(0, `${stage.accentColor}20`);
+  rayGrad.addColorStop(1, `${stage.accentColor}00`);
+  ctx.fillStyle = rayGrad;
+  for (let r = 0; r < 3; r++) {
+    const rx = width * (0.12 + r * 0.34) + Math.sin(t * 0.5 + r) * 28;
+    ctx.beginPath();
+    ctx.moveTo(rx, 0);
+    ctx.lineTo(rx + width * 0.14, 0);
+    ctx.lineTo(rx + width * 0.3, horizonY);
+    ctx.lineTo(rx + width * 0.08, horizonY);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (lowHp) {
+    const pulse = 0.09 + Math.sin(t * 6.5) * 0.04;
+    ctx.fillStyle = `rgba(255, 42, 60, ${pulse})`;
     ctx.fillRect(0, 0, width, height);
   }
 
-  const horizonY = height * 0.62 - (cam.y - 95) * 0.25 + cam.shakeY * 0.3;
-  const pxFar = -cam.x * 0.14 + cam.shakeX * 0.25;
-  const pxMid = -cam.x * 0.32 + cam.shakeX * 0.45;
+  const pxFar = -cam.x * 0.14 * worldScale + cam.shakeX * 0.25;
+  const pxMid = -cam.x * 0.32 * worldScale + cam.shakeX * 0.45;
 
   // 2. Stage-specific parallax 2.5D landmarks
   ctx.save();
   drawStageBackdrop(ctx, stage, width, height, horizonY, pxFar, pxMid, t, engine);
   ctx.restore();
 
+  // Atmospheric horizon haze for true 2.5D depth separation
+  const hazeGrad = ctx.createLinearGradient(0, horizonY - 54, 0, horizonY + 12);
+  hazeGrad.addColorStop(0, `${stage.horizonColor}00`);
+  hazeGrad.addColorStop(1, `${stage.horizonColor}44`);
+  ctx.fillStyle = hazeGrad;
+  ctx.fillRect(0, horizonY - 54, width, 66);
+
   // 3. Animated crowd if enabled
   if (stage.crowdEnabled) {
     drawAnimatedCrowd(ctx, width, horizonY, pxMid, t, stage.accentColor, engine);
   }
 
-  // 4. 2.5D Perspective Floor with vanishing point grid
-  drawPerspectiveFloor(ctx, width, height, horizonY, stage, cam.x, cam.zoom, t, engine);
+  // 4. 2.5D Perspective Floor with reflections & interactive hazard ring
+  drawPerspectiveFloor(
+    ctx,
+    width,
+    height,
+    horizonY,
+    groundScreenY,
+    stage,
+    cam.x,
+    worldScale,
+    t,
+    engine
+  );
 
-  // 5. Ambient floating particles (spores, coins, triangles, rings, neon)
-  drawAmbientParticles(ctx, width, height, stage, t);
+  // 5. Ambient floating particles
+  drawAmbientParticles(ctx, width, horizonY + 110, stage, t);
+
+  // 6. On Portrait iPhone with Touch Controls: sleek dedicated lower console deck
+  if (isPortrait && touchControlsActive) {
+    const deckY = groundScreenY + 42 * worldScale;
+    const deckGrad = ctx.createLinearGradient(0, deckY, 0, height);
+    deckGrad.addColorStop(0, 'rgba(7, 9, 18, 0.86)');
+    deckGrad.addColorStop(0.22, 'rgba(8, 11, 22, 0.97)');
+    deckGrad.addColorStop(1, '#05060c');
+    ctx.fillStyle = deckGrad;
+    ctx.fillRect(0, deckY, width, height - deckY);
+
+    ctx.strokeStyle = `${stage.accentColor}88`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, deckY);
+    ctx.lineTo(width, deckY);
+    ctx.stroke();
+  }
+
+  // 7. Subtle cinematic vignette
+  const vig = ctx.createRadialGradient(
+    width * 0.5,
+    groundScreenY * 0.72,
+    Math.min(width, height) * 0.35,
+    width * 0.5,
+    height * 0.5,
+    Math.max(width, height) * 0.82
+  );
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(4,5,12,0.42)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, width, height);
 }
 
 function drawStageBackdrop(
@@ -736,6 +807,113 @@ function drawStageBackdrop(
       ctx.fillText('12:00 AM · POWER: 14%', fx, horizonY - 24);
       break;
     }
+    case 'backrooms': {
+      // Infinite yellow wallpaper pillars + buzzing fluorescent ceiling lights + VHS overlay!
+      const bx = cx + pxMid;
+      ctx.fillStyle = '#c8aa44';
+      ctx.fillRect(0, horizonY - 240, w, 240);
+      // Iconic arrow wallpaper stripes & maze doorway shadows
+      for (let i = -8; i <= 8; i++) {
+        const px = bx + i * 95;
+        ctx.fillStyle = i % 3 === 0 ? '#5c4b14' : '#b49635';
+        ctx.fillRect(px - 26, horizonY - 210, 52, 210);
+        // Flickering ceiling fluorescent panels
+        const buzz = Math.sin(t * 22 + i * 3) > -0.82 ? '#fef9c3' : '#715b16';
+        ctx.fillStyle = buzz;
+        ctx.fillRect(px - 22, horizonY - 232, 44, 12);
+      }
+      // VHS timestamp overlay
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('● REC  1990-07-04  LEVEL 0', 18, horizonY - 200);
+      break;
+    }
+    case 'gotham': {
+      // Gothic Gotham skyline + Glowing Bat-Signal beam in the clouds!
+      const gx = cx + pxFar;
+      ctx.fillStyle = '#0c1020';
+      for (let i = -8; i <= 8; i++) {
+        const tx = gx + i * 86;
+        const th = 110 + (Math.abs(i * 53) % 145);
+        ctx.fillRect(tx - 34, horizonY - th, 68, th);
+        // Gothic spire
+        ctx.beginPath();
+        ctx.moveTo(tx - 20, horizonY - th);
+        ctx.lineTo(tx, horizonY - th - 36);
+        ctx.lineTo(tx + 20, horizonY - th);
+        ctx.fill();
+      }
+      // Bat-Signal spotlight cone & emblem in sky!
+      const sx = cx + pxMid * 0.4 + Math.sin(t * 0.6) * 28;
+      const sy = Math.max(76, horizonY - 170);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(cx - 120, horizonY);
+      ctx.lineTo(sx - 44, sy);
+      ctx.lineTo(sx + 44, sy);
+      ctx.lineTo(cx - 75, horizonY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.82)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090b14';
+      ctx.font = '900 32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🦇', sx, sy + 11);
+      break;
+    }
+    case 'aperture': {
+      // White modular Aperture Science test chamber panels + Blue & Orange Portals + GLaDOS!
+      const ax = cx + pxMid;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, horizonY - 235, w, 235);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      for (let i = -8; i <= 8; i++) {
+        ctx.strokeRect(ax + i * 76, horizonY - 235, 76, 118);
+        ctx.strokeRect(ax + i * 76, horizonY - 117, 76, 117);
+      }
+      // Glowing Blue Portal (Left) & Orange Portal (Right)
+      ctx.save();
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = '#0c4a6e';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.ellipse(ax - 220, horizonY - 82, 26, 58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowColor = '#f97316';
+      ctx.strokeStyle = '#f97316';
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.ellipse(ax + 220, horizonY - 82, 26, 58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // GLaDOS hanging chassis in center ceiling!
+      const sway = Math.sin(t * 1.4) * 10;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(ax - 20, horizonY - 235, 40, 65);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(ax - 38 + sway, horizonY - 175, 76, 46, 14);
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(ax + sway, horizonY - 152, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      break;
+    }
   }
 }
 
@@ -773,6 +951,7 @@ function drawPerspectiveFloor(
   w: number,
   h: number,
   horizonY: number,
+  groundScreenY: number,
   stage: StageDefinition,
   camX: number,
   zoom: number,
@@ -781,12 +960,19 @@ function drawPerspectiveFloor(
 ): void {
   const floorGrad = ctx.createLinearGradient(0, horizonY, 0, h);
   floorGrad.addColorStop(0, stage.floorSecondary);
-  floorGrad.addColorStop(0.35, stage.floorPrimary);
-  floorGrad.addColorStop(1, '#09090d');
+  floorGrad.addColorStop(0.32, stage.floorPrimary);
+  floorGrad.addColorStop(1, '#08080e');
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, horizonY, w, h - horizonY);
 
-  // Horizon bright rim
+  // Glossy colored specular reflection band across floor
+  const refl = ctx.createLinearGradient(0, horizonY, 0, groundScreenY + 30);
+  refl.addColorStop(0, `${stage.accentColor}26`);
+  refl.addColorStop(1, `${stage.accentColor}00`);
+  ctx.fillStyle = refl;
+  ctx.fillRect(0, horizonY, w, Math.max(20, groundScreenY + 30 - horizonY));
+
+  // Glowing horizon rim
   ctx.strokeStyle = stage.floorLine;
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -795,8 +981,8 @@ function drawPerspectiveFloor(
   ctx.stroke();
 
   // 2.5D Perspective depth lines radiating from center vanishing point
-  const vanishX = w * 0.5 - camX * 0.15;
-  ctx.strokeStyle = `${stage.floorLine}44`;
+  const vanishX = w * 0.5 - camX * 0.14 * zoom;
+  ctx.strokeStyle = `${stage.floorLine}48`;
   ctx.lineWidth = 1.5;
   for (let gx = STAGE_LEFT - 200; gx <= STAGE_RIGHT + 200; gx += 110) {
     const bottomX = w * 0.5 + (gx - camX) * zoom * 1.15;
@@ -817,10 +1003,10 @@ function drawPerspectiveFloor(
     ctx.stroke();
   }
 
-  // Interactive Stage Hazard zone marker in center of arena!
+  // Interactive Stage Hazard zone marker right on groundScreenY!
   if (engine.rules.stageHazards) {
     const hzScreenX = w * 0.5 + (engine.hazard.x - camX) * zoom;
-    const hzScreenY = h * 0.79;
+    const hzScreenY = groundScreenY;
     const ready = engine.hazard.cooldown <= 0;
     const pulse = 0.55 + Math.sin(t * 5) * 0.25;
     ctx.save();
@@ -829,13 +1015,13 @@ function drawPerspectiveFloor(
     ctx.lineWidth = ready ? 3 : 1.5;
     ctx.globalAlpha = ready ? pulse : 0.4;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 56 * zoom, 15 * zoom, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 56 * zoom, 14 * zoom, 0, 0, Math.PI * 2);
     ctx.stroke();
     if (ready) {
       ctx.fillStyle = stage.accentColor;
-      ctx.font = `bold ${Math.max(10, Math.round(11 * zoom))}px sans-serif`;
+      ctx.font = `bold ${Math.max(9, Math.round(11 * zoom))}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(`⚡ ${stage.hazardName.toUpperCase()} [E]`, 0, 26 * zoom);
+      ctx.fillText(`⚡ ${stage.hazardName.toUpperCase()}`, 0, 24 * zoom);
     }
     ctx.restore();
   }

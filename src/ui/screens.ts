@@ -1,3 +1,4 @@
+import { APP_ICON_DATA_URL } from '../assets/appIcon';
 import { getAllFighters, getFighterById, getFightersByUniverse } from '../data/fighters';
 import { getStageById, STAGES } from '../data/stages';
 import { audioEngine } from '../engine/audio';
@@ -39,20 +40,24 @@ export function renderTitleScreen(
   const featured = [
     'greko',
     'vance',
+    'batman',
+    'superman',
+    'gordon-freeman',
+    'bacteria',
+    'rosalia',
     'clawd',
     'freddy-fazbear',
     'springtrap',
     'jean-grey',
     'goku',
-    'buzz-lightyear',
-    'player-456',
-    'mr-incredible',
-    'tyler-the-creator',
   ].map(getFighterById);
   const totalFighters = getAllFighters().length;
   const totalUniverses = Object.keys(UNIVERSE_META).length;
   root.innerHTML = `
     <div class="screen title-screen">
+      <div class="title-icon-wrap">
+        <img class="app-icon-badge" src="${APP_ICON_DATA_URL}" alt="Multiverse Clash" />
+      </div>
       <div class="title-kicker">AAA CROSSOVER 2.5D FIGHTING GAME · ${totalUniverses} UNIVERSOS · ${totalFighters} LUCHADORES · ${STAGES.length} ESCENARIOS</div>
       <h1 class="title-logo">MULTIVERSE<br/>CLASH</h1>
       <p class="title-sub">
@@ -207,6 +212,9 @@ export function renderCharacterSelect(
   const universeKeys: Array<UniverseId | 'all'> = [
     'all',
     'notakuna',
+    'dc',
+    'valve',
+    'backrooms',
     'claude',
     'fnaf',
     'marvel',
@@ -595,6 +603,11 @@ export function renderTournamentSetup(
                 <option value="shadow">Shadow (Sonic)</option>
                 <option value="greko">Greko (Notakuna)</option>
                 <option value="vance">Vance (Notakuna)</option>
+                <option value="batman">Batman (DC)</option>
+                <option value="superman">Superman (DC)</option>
+                <option value="gordon-freeman">Gordon Freeman (Valve)</option>
+                <option value="bacteria">Bacteria (The Backrooms)</option>
+                <option value="rosalia">Rosalía (MOTOMAMI)</option>
                 <option value="clawd">Claude / Clawd (✳)</option>
                 <option value="freddy-fazbear">Freddy Fazbear (FNAF)</option>
                 <option value="springtrap">Springtrap (FNAF)</option>

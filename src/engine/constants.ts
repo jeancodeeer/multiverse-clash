@@ -85,4 +85,7 @@ export const UNIVERSE_META: Record<
   incredibles: { name: 'Los Increíbles', color: '#dc2626', short: 'INCREÍBLES' },
   claude: { name: 'Claude · Clawd', color: '#d97757', short: 'CLAWD' },
   fnaf: { name: "Five Nights at Freddy's", color: '#92400e', short: 'FNAF' },
+  backrooms: { name: 'The Backrooms', color: '#d4b846', short: 'BACKROOMS' },
+  dc: { name: 'DC Comics', color: '#2563eb', short: 'DC' },
+  valve: { name: 'Valve (Half-Life / Portal / TF2)', color: '#f97316', short: 'VALVE' },
 };

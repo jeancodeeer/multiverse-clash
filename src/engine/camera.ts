@@ -45,11 +45,11 @@ export class FightingCamera {
       const maxY = Math.max(p1y, p2y);
       const dist = Math.abs(p1x - p2x);
 
-      // Zoom out smoothly as fighters separate, zoom in during close exchanges
-      const desiredZoom = Math.max(0.76, Math.min(1.16, 1.24 - dist / 1450));
-      const clampRange = 360 / desiredZoom;
+      // Zoom out smoothly as fighters separate so both always stay framed on iPhone & desktop
+      const desiredZoom = Math.max(0.72, Math.min(1.18, 1.28 - dist / 1150));
+      const clampRange = 390 / desiredZoom;
       this.targetX = Math.max(-clampRange, Math.min(clampRange, midX));
-      this.targetY = 95 + Math.min(90, maxY * 0.42);
+      this.targetY = 95 + Math.min(95, maxY * 0.44);
       this.targetZoom = desiredZoom;
     }
 

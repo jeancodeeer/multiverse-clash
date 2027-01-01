@@ -1,3 +1,4 @@
+import { APP_ICON_DATA_URL } from '../assets/appIcon';
 import { audioEngine } from '../engine/audio';
 
 const SESSION_KEY = 'multiverse_clash_unlocked_v1';
@@ -108,6 +109,9 @@ export function renderPinGate(root: HTMLElement, onUnlock: () => void): void {
     root.innerHTML = `
       <div class="screen pin-screen">
         <div class="pin-card ${shaking ? 'pin-shake' : ''}">
+          <div class="pin-icon-wrap">
+            <img class="app-icon-badge app-icon-sm" src="${APP_ICON_DATA_URL}" alt="Multiverse Clash" />
+          </div>
           <div class="title-kicker" style="margin-bottom:6px">🔒 ACCESO PRIVADO</div>
           <h1 class="pin-title">MULTIVERSE <span>CLASH</span></h1>
           <p class="pin-sub">Ingresa el código de 4 dígitos para entrar</p>
