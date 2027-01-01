@@ -109,23 +109,25 @@ export function renderPinGate(root: HTMLElement, onUnlock: () => void): void {
     root.innerHTML = `
       <div class="screen pin-screen">
         <div class="pin-card ${shaking ? 'pin-shake' : ''}">
-          <div class="pin-icon-wrap">
-            <img class="app-icon-badge app-icon-sm" src="${APP_ICON_DATA_URL}" alt="Multiverse Clash" />
-          </div>
-          <div class="title-kicker" style="margin-bottom:6px">🔒 ACCESO PRIVADO</div>
-          <h1 class="pin-title">MULTIVERSE <span>CLASH</span></h1>
-          <p class="pin-sub">Ingresa el código de 4 dígitos para entrar</p>
+          <div class="pin-header-col">
+            <div class="pin-icon-wrap">
+              <img class="app-icon-badge app-icon-sm" src="${APP_ICON_DATA_URL}" alt="Multiverse Clash" />
+            </div>
+            <div class="title-kicker" style="margin-bottom:4px">🔒 ACCESO PRIVADO</div>
+            <h1 class="pin-title">MULTIVERSE <span>CLASH</span></h1>
+            <p class="pin-sub">Ingresa el código de 4 dígitos para entrar</p>
 
-          <div class="pin-dots" aria-label="Código ingresado">
-            ${[0, 1, 2, 3]
-              .map(
-                (i) =>
-                  `<div class="pin-dot ${i < code.length ? 'filled' : ''}">${i < code.length ? '●' : ''}</div>`
-              )
-              .join('')}
-          </div>
+            <div class="pin-dots" aria-label="Código ingresado">
+              ${[0, 1, 2, 3]
+                .map(
+                  (i) =>
+                    `<div class="pin-dot ${i < code.length ? 'filled' : ''}">${i < code.length ? '●' : ''}</div>`
+                )
+                .join('')}
+            </div>
 
-          <div class="pin-error">${errorMsg || '&nbsp;'}</div>
+            <div class="pin-error">${errorMsg || '&nbsp;'}</div>
+          </div>
 
           <div class="pin-keypad">
             ${['1', '2', '3', '4', '5', '6', '7', '8', '9']

@@ -23,3 +23,15 @@ if (isSessionUnlocked()) {
 } else {
   mountLocked();
 }
+
+// Non-blocking portrait-only hint guiding iPhone users to horizontal console mode
+const rotateHint = document.createElement('div');
+rotateHint.className = 'rotate-landscape-hint';
+rotateHint.innerHTML = `
+  <span>🔄 Gira tu iPhone en horizontal para modo consola</span>
+  <button type="button" aria-label="Cerrar aviso">✕</button>
+`;
+rotateHint.querySelector('button')?.addEventListener('click', () => {
+  rotateHint.remove();
+});
+document.body.appendChild(rotateHint);

@@ -4,7 +4,7 @@
   "description": "AAA Crossover 2.5D Fighting Game",
   "start_url": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "landscape",
   "background_color": "#070810",
   "theme_color": "#070810",
   "icons": [

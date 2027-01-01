@@ -59,7 +59,7 @@ export function renderTitleScreen(
         <img class="app-icon-badge" src="${APP_ICON_DATA_URL}" alt="Multiverse Clash" />
       </div>
       <div class="title-kicker">AAA CROSSOVER 2.5D FIGHTING GAME · ${totalUniverses} UNIVERSOS · ${totalFighters} LUCHADORES · ${STAGES.length} ESCENARIOS</div>
-      <h1 class="title-logo">MULTIVERSE<br/>CLASH</h1>
+      <h1 class="title-logo">MULTIVERSE <br/>CLASH</h1>
       <p class="title-sub">
         Combates reales a 60 FPS con combos terrestres y aéreos, parries perfectos, rebotes de muro,
         escenarios interactivos, modo Torneo 8/16/32, Arcade y Entrenamiento con hitboxes.

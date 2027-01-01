@@ -25,25 +25,29 @@ export function renderCombatHUD(
   p1History: InputHistoryEntry[],
   touchControlsActive = false
 ): void {
-  const { width, height, isCompact, isPortrait } = vp;
+  const { width, height, isCompact, isPortrait, isLandscapeMobile } = vp;
   const [p1, p2] = engine.fighters;
   const liftMeters = isCompact || touchControlsActive;
-  const padX = isCompact ? 10 : Math.max(24, width * 0.03);
-  const topY = isCompact ? 46 : 62;
-  const portraitR = isCompact ? 17 : 26;
-  const timerW = isCompact ? 58 : 88;
-  const gap = isCompact ? 8 : 14;
+  const padX = isLandscapeMobile
+    ? Math.max(28, width * 0.045)
+    : isCompact
+      ? 10
+      : Math.max(24, width * 0.03);
+  const topY = isLandscapeMobile ? 12 : isCompact ? 46 : 62;
+  const portraitR = isLandscapeMobile ? 20 : isCompact ? 17 : 26;
+  const timerW = isLandscapeMobile ? 66 : isCompact ? 58 : 88;
+  const gap = isLandscapeMobile ? 10 : isCompact ? 8 : 14;
   const barW = Math.max(
     74,
     Math.min(410, (width - padX * 2 - timerW - gap * 2 - portraitR * 4 - 18) * 0.5)
   );
-  const barH = isCompact ? 16 : 24;
+  const barH = isLandscapeMobile ? 18 : isCompact ? 16 : 24;
 
   ctx.save();
 
   // 1. Central Sleek Angled Timer & Round Badge
   const cx = width * 0.5;
-  const tH = isCompact ? 40 : 54;
+  const tH = isLandscapeMobile ? 42 : isCompact ? 40 : 54;
   ctx.fillStyle = 'rgba(8, 11, 22, 0.94)';
   ctx.strokeStyle = engine.rules.isGrandFinal ? '#ffd600' : '#00e5ff';
   ctx.lineWidth = 2.5;
@@ -102,13 +106,19 @@ export function renderCombatHUD(
   );
 
   // 3. Super Energy Meters (lifted cleanly beneath health bars on iPhone / touch mode)
-  const superW = isCompact ? Math.min(barW + portraitR, 152) : 230;
-  const superY = liftMeters ? topY + barH + (isCompact ? 32 : 42) : height - 44;
+  const superW = isLandscapeMobile
+    ? Math.min(barW * 0.72, 185)
+    : isCompact
+      ? Math.min(barW + portraitR, 152)
+      : 230;
+  const superY = liftMeters
+    ? topY + barH + (isLandscapeMobile ? 34 : isCompact ? 32 : 42)
+    : height - 44;
   drawSuperMeter(ctx, p1, padX, superY, superW, 'left', engine.frame, isCompact);
   drawSuperMeter(ctx, p2, width - padX - superW, superY, superW, 'right', engine.frame, isCompact);
 
   // 4. Dynamic Combo Counters
-  const comboY = liftMeters ? superY + (isCompact ? 42 : 52) : 138;
+  const comboY = liftMeters ? superY + (isCompact ? 40 : 52) : 138;
   if (p1.comboCount >= 2) {
     drawComboCounter(ctx, p1.comboCount, p1.comboDamage, padX + 6, comboY, 'left', p1.def.visual.accentColor, isCompact);
   }
@@ -121,7 +131,7 @@ export function renderCombatHUD(
     const c = engine.callouts[i];
     const alpha = Math.min(1, c.life / 14);
     const x = c.slot === 0 ? padX + 10 : width - padX - 10;
-    const y = (liftMeters ? comboY + 34 : 210) + (i % 3) * 24;
+    const y = (liftMeters ? comboY + 30 : 210) + (i % 3) * 22;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = c.color;
